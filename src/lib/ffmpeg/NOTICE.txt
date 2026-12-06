@@ -1,0 +1,18 @@
+本目录包含随扩展一起打包的第三方组件说明：
+
+1) FFmpeg（WebAssembly 构建，位于 ../ffmpeg/）
+   - 文件：ffmpeg-core.js、ffmpeg-core.wasm
+   - 来源：npm 包 @ffmpeg/core 0.12.10（https://github.com/ffmpegwasm/ffmpeg.wasm）
+   - 许可证：GPL-2.0-or-later（FFmpeg 官方项目：https://ffmpeg.org/legal.html）
+   - 用途：仅在用户主动打开的「转码工作台」中，于本地浏览器内完成音视频格式转换。
+
+2) @ffmpeg/ffmpeg 包装层（位于 ../ffmpeg-wrapper/）
+   - 文件：classes.js、const.js、errors.js、utils.js、worker.js、types.js、index.js
+   - 来源：npm 包 @ffmpeg/ffmpeg 0.12.15
+   - 许可证：MIT
+
+3) lamejs MP3 编码器（位于 ../lame.min.js）
+   - 来源：https://github.com/zhuker/lamejs
+   - 许可证：LGPL-3.0，原文见 ../lamejs.LICENSE.txt
+
+上述组件均随扩展本地加载，运行时不会从网络下载或执行远程代码。

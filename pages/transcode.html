@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>转码工作台 · B站下载助手</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --pink: #fb7299;
+      --purple: #a06bff;
+      --bg: #0f1117;
+      --card: #171a23;
+      --line: rgba(255, 255, 255, .09);
+      --text: #eef1f7;
+      --muted: #9aa3b5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 12% -10%, rgba(251, 114, 153, .16), transparent 60%),
+        radial-gradient(700px 380px at 92% 0%, rgba(160, 107, 255, .14), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 34px 22px 60px; }
+    header.top { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 14px; flex: 0 0 auto;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      font-weight: 800; font-size: 20px; color: #fff;
+      box-shadow: 0 10px 26px rgba(251, 114, 153, .25);
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: .2px; }
+    .sub { color: var(--muted); font-size: 12.5px; margin: 0; }
+    .local-tag {
+      margin-left: auto; font-size: 11.5px; color: #cfd5e2; padding: 6px 11px;
+      border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .03);
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .drop {
+      border: 1.5px dashed rgba(255, 255, 255, .2); border-radius: 14px;
+      padding: 34px 18px; text-align: center; cursor: pointer;
+      transition: border-color .18s, background .18s;
+      background: rgba(255, 255, 255, .02);
+    }
+    .drop:hover, .drop.over { border-color: var(--pink); background: rgba(251, 114, 153, .07); }
+    .drop b { display: block; font-size: 14.5px; margin-bottom: 7px; }
+    .drop span { color: var(--muted); font-size: 12px; }
+    .drop .ico {
+      width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 13px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(251, 114, 153, .22), rgba(160, 107, 255, .22));
+      color: #ffd7e3; font-size: 22px;
+    }
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .toolbar .grow { flex: 1; }
+    .hint { color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+    .file-list { display: flex; flex-direction: column; gap: 9px; }
+    .file-row {
+      display: flex; align-items: center; gap: 12px;
+      border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px;
+      background: rgba(255, 255, 255, .022);
+    }
+    .f-ico {
+      width: 38px; height: 38px; border-radius: 10px; flex: 0 0 auto;
+      display: grid; place-items: center; font-size: 10px; font-weight: 700; letter-spacing: .3px;
+      background: linear-gradient(135deg, rgba(251, 114, 153, .2), rgba(160, 107, 255, .2));
+      color: #ffd7e3;
+    }
+    .f-main { flex: 1; min-width: 0; }
+    .f-name { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .f-meta { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .f-status { font-size: 11px; margin-top: 5px; color: var(--muted); }
+    .f-status.ok { color: #59d98c; }
+    .f-status.err { color: #ff8080; }
+    .bar { height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .08); margin-top: 7px; overflow: hidden; display: none; }
+    .bar.on { display: block; }
+    .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--purple)); transition: width .2s; }
+    select, button, input[type=checkbox] { font-family: inherit; }
+    select {
+      height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .12);
+      background: #1e222d; color: var(--text); font-size: 11.5px; padding: 0 8px; outline: none;
+      max-width: 210px;
+    }
+    select:focus { border-color: var(--pink); }
+    button {
+      cursor: pointer; border: none; border-radius: 9px; height: 34px; padding: 0 14px;
+      font-size: 12.5px; color: #dfe4ef; background: rgba(255, 255, 255, .07);
+    }
+    button:hover { background: rgba(255, 255, 255, .12); }
+    button.primary { background: linear-gradient(135deg, var(--pink), var(--purple)); color: #fff; font-weight: 600; }
+    button.primary:disabled { opacity: .45; cursor: not-allowed; }
+    button.mini { height: 26px; padding: 0 9px; font-size: 11px; }
+    .empty { color: var(--muted); font-size: 12px; padding: 6px 2px; }
+    .actions { display: flex; align-items: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+    .checkline { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; }
+    .checkline input { accent-color: var(--pink); }
+    .log-card summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+    pre.log {
+      margin: 10px 0 0; max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+      background: rgba(0, 0, 0, .28); border-radius: 10px; padding: 10px;
+      font-size: 10.5px; line-height: 1.55; color: #b9c1d1;
+    }
+    .foot-note { color: #6f7889; font-size: 11px; line-height: 1.7; margin-top: 6px; }
+    .warn { color: #ffbf69; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="logo">B</div>
+      <div>
+        <h1>转码工作台</h1>
+        <p class="sub">上传本地音视频文件，转换为 MP3 / WAV / FLAC / M4A / MP4 / WebM / MKV / GIF</p>
+      </div>
+      <div class="local-tag">全程本地处理 · 不上传服务器</div>
+    </header>
+
+    <section class="card">
+      <div class="drop" id="drop">
+        <div class="ico">&#8681;</div>
+        <b>拖拽文件到这里，或点击选择</b>
+        <span>支持音频与视频文件（如 mp3、wav、m4a、flac、mp4、mkv、mov、webm 等）</span>
+      </div>
+      <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.mkv,.mov,.webm,.avi,.flv" multiple hidden>
+      <div class="toolbar">
+        <span class="hint" id="loadHint">首次转换需加载约 31MB 本地 FFmpeg 内核（仅本地读取，不联网）。</span>
+        <span class="grow"></span>
+        <button type="button" id="clearBtn" class="mini">清空列表</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="file-list" id="fileList"><div class="empty">尚未添加文件</div></div>
+      <div class="actions">
+        <button type="button" class="primary" id="startBtn" disabled>开始转码</button>
+        <button type="button" id="stopBtn" disabled>停止</button>
+        <label class="checkline"><input type="checkbox" id="autoDownload" checked>完成后自动保存</label>
+        <span class="grow"></span>
+        <span class="hint warn" id="queueHint"></span>
+      </div>
+      <p class="foot-note">视频转码使用 WebAssembly 版 FFmpeg，长视频耗时较长；单个文件建议不超过 1GB。转换结果直接保存到浏览器下载目录。</p>
+    </section>
+
+    <details class="card log-card">
+      <summary>运行日志</summary>
+      <pre class="log" id="log"></pre>
+    </details>
+  </div>
+  <script type="module" src="../src/transcode.js"></script>
+</body>
+</html>
